@@ -1,0 +1,29 @@
+x-spark: &spark
+  image: apache/spark:3.5.5-python3
+  volumes:
+    - ./scripts:/opt/cinereco/scripts:ro
+
+services:
+  spark-master:
+    <<: *spark
+    hostname: spark-master
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.master.Master
+      - --host
+      - spark-master
+    ports:
+      - "127.0.0.1::8080"
+
+  spark-worker:
+    <<: *spark
+    depends_on:
+      - spark-master
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - --cores
+      - "2"
+      - --memory
+      - 1g
+      - spark://spark-master:7077
