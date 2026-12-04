@@ -5,29 +5,35 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-OUTPUT = Path(__file__).resolve().parents[1] / "output"
+APP_DIR = Path(__file__).resolve().parent
+LOCAL_OUTPUT = APP_DIR.parent / "output"
+DEMO_OUTPUT = APP_DIR / "demo_data"
 st.set_page_config(page_title="CineReco", layout="wide")
 st.title("CineReco")
 st.write("Explore personalized movie recommendations from a distributed Spark ALS model.")
 
 
 @st.cache_data
-def load_results(version):
+def load_results(output, version):
     return (
-        pd.read_parquet(OUTPUT / "recommendations"),
-        pd.read_parquet(OUTPUT / "favorites"),
-        pd.read_parquet(OUTPUT / "trending"),
-        json.loads((OUTPUT / "metrics.json").read_text(encoding="utf-8")),
+        pd.read_parquet(output / "recommendations"),
+        pd.read_parquet(output / "favorites"),
+        pd.read_parquet(output / "trending"),
+        json.loads((output / "metrics.json").read_text(encoding="utf-8")),
     )
 
 
-metrics_path = OUTPUT / "metrics.json"
+output = LOCAL_OUTPUT if (LOCAL_OUTPUT / "metrics.json").is_file() else DEMO_OUTPUT
+metrics_path = output / "metrics.json"
 if not metrics_path.is_file():
     st.info("Run the Spark pipeline in the README to generate recommendations.")
     st.stop()
 
-recommendations, favorites, trending, metrics = load_results(metrics_path.stat().st_mtime_ns)
-st.caption(f"Dataset: {metrics.get('dataset', 'local demo')}")
+recommendations, favorites, trending, metrics = load_results(output, metrics_path.stat().st_mtime_ns)
+if metrics.get("dataset") == "synthetic":
+    st.caption("Demo dataset: fictional films and ratings.")
+else:
+    st.caption(f"Dataset: {metrics.get('dataset', 'local results')}")
 profiles = sorted(recommendations.user_id.unique().tolist())
 profile = st.selectbox("Viewer profile", [None, *profiles],
                        format_func=lambda value: "New viewer" if value is None else f"Viewer {value}")

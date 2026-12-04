@@ -124,3 +124,13 @@ and 1 GiB of executor memory. Each run capped total cores at 2 or 6 and requeste
 a scheduler registration ratio of 1.0. All executors ran on a single Windows
 laptop through Docker Desktop. Three workers took about twice as long here.
 These measurements describe this setup and dataset.
+
+## Host the portfolio demo
+
+The app falls back to the synthetic Spark export in `app/demo_data` when local
+training results are unavailable. The demo uses fictional films and ratings.
+The MovieLens research data and exports stay under ignored local directories.
+
+In Streamlit Community Cloud, select the Cinereco repository, the main branch
+after merging the portfolio demo, and `app/streamlit_app.py` as the entrypoint.
+Select Python 3.11. Dependencies are declared in `app/requirements.txt`.
