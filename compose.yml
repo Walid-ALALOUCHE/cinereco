@@ -1,7 +1,10 @@
 x-spark: &spark
-  image: apache/spark:3.5.5-python3
+  image: cinereco-spark:3.5.5
+  build: .
   volumes:
     - ./scripts:/opt/cinereco/scripts:ro
+    - ./data:/opt/cinereco/data:ro
+    - ./output:/opt/cinereco/output
 
 services:
   spark-master:
