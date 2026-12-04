@@ -1,0 +1,19 @@
+{
+  "dataset": "synthetic",
+  "als_fit_seconds": 23.819955713,
+  "excluded_relevant_cold_items": 0,
+  "ranking_metrics": [
+    {
+      "method": "ALS",
+      "users": 50,
+      "recall_at_10": 0.777,
+      "ndcg_at_10": 0.39381156986739674
+    },
+    {
+      "method": "Popularity",
+      "users": 50,
+      "recall_at_10": 0.21133333333333332,
+      "ndcg_at_10": 0.09568606140695689
+    }
+  ]
+}
