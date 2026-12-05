@@ -10,7 +10,7 @@ LOCAL_OUTPUT = APP_DIR.parent / "output"
 DEMO_OUTPUT = APP_DIR / "demo_data"
 st.set_page_config(page_title="CineReco", layout="wide")
 st.title("CineReco")
-st.write("Explore personalized movie recommendations from a distributed Spark ALS model.")
+st.write("Pick a sample viewer and compare personalized Spark ALS recommendations with popular films.")
 
 
 @st.cache_data
@@ -35,7 +35,7 @@ if metrics.get("dataset") == "synthetic":
 else:
     st.caption(f"Dataset: {metrics.get('dataset', 'local results')}")
 profiles = sorted(recommendations.user_id.unique().tolist())
-profile = st.selectbox("Viewer profile", [None, *profiles],
+profile = st.selectbox("Viewer profile", [*profiles, None],
                        format_func=lambda value: "New viewer" if value is None else f"Viewer {value}")
 
 if profile is None:
@@ -44,9 +44,6 @@ if profile is None:
         ["title", "genres"]
     ], hide_index=True)
 else:
-    history = favorites[favorites.user_id == profile].sort_values("position")
-    st.subheader("Past favorites")
-    st.dataframe(history[["title", "rating"]], hide_index=True)
     method = st.radio("Recommendation method", ["ALS", "Popularity"], horizontal=True)
     selection = recommendations[
         (recommendations.user_id == profile) & (recommendations.method == method)
@@ -54,5 +51,19 @@ else:
     st.subheader("Top 10 recommendations")
     st.dataframe(selection[["rank", "title", "genres"]], hide_index=True)
 
-with st.expander("Offline evaluation"):
+    with st.expander("Past favorites"):
+        history = favorites[favorites.user_id == profile].sort_values("position")
+        st.dataframe(history[["title", "rating"]], hide_index=True)
+
+with st.expander("Project results on MovieLens 1M"):
+    st.write(
+        "On held-out ratings from 5,546 eligible viewers, popularity led ALS "
+        "on Recall@10 (5.53% vs. 1.94%) and NDCG@10 (0.0389 vs. 0.0105)."
+    )
+    st.write(
+        "Median ALS training time across three trials was 26.63 s with one "
+        "worker and 52.76 s with three workers on the same laptop."
+    )
+
+with st.expander("Evaluation for the current dataset"):
     st.dataframe(pd.DataFrame(metrics["ranking_metrics"]), hide_index=True)
